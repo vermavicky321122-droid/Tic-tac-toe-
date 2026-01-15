@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            text-align: center; 
+            background-color: #e0f7ff; /* Light blue background */
+            margin: 0; 
+            padding: 20px; 
+        }
+        .board { 
+            display: grid; 
+            grid-template-columns: repeat(3, 100px); 
+            gap: 5px; 
+            margin: 20px auto; 
+            width: 310px; 
+        }
+        .cell { 
+            width: 100px; 
+            height: 100px; 
+            background-color: #ffcccc; /* Light red background for cells */
+            border: 1px solid #ccc; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 3em; /* Large size for X and O */
+            cursor: pointer; 
+        }
+        .cell:hover { 
+            background-color: #ff6666; /* Darker red on hover */
+        }
+        .cell.x-symbol { 
+            color: red; /* Red for X */
+        }
+        .cell.o-symbol { 
+            color: blue; /* Blue for O */
+        }
+        #message { margin-top: 20px; font-size: 1.2em; }
+        button { padding: 10px 20px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Tic Tac Toe</h1>
+    <div class="board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+    <div id="message">Player X's turn</div>
+    <button onclick="resetGame()">Reset Game</button>
+
+    <script>
+        const board = document.getElementById('board');
+        const message = document.getElementById('message');
+        const cells = Array.from(board.children);
+        let currentPlayer = 'X';
+        let gameActive = true;
+        const gameState = Array(9).fill(null);
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function handleCellClick(event) {
+            const cell = event.target;
+            const index = parseInt(cell.getAttribute('data-index'));
+
+            if (gameState[index] !== null || !gameActive) return;
+
+            gameState[index] = currentPlayer;
+            cell.textContent = currentPlayer;
+            cell.classList.add(currentPlayer.toLowerCase() + '-symbol'); // Add color class
+
+            if (checkWinner()) {
+                message.textContent = `Player ${currentPlayer} wins!`;
+                gameActive = false;
+                setTimeout(resetGame, 3000); // Auto-restart after 3 seconds
+                return;
+            }
+
+            if (gameState.every(cell => cell !== null)) {
+                message.textContent = "It's a draw!";
+                gameActive = false;
+                setTimeout(resetGame, 3000); // Auto-restart after 3 seconds
+                return;
+            }
+
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            message.textContent = `Player ${currentPlayer}'s turn`;
+        }
+
+        function checkWinner() {
+            return winningConditions.some(condition => {
+                return condition.every(index => gameState[index] === currentPlayer);
+            });
+        }
+
+        function resetGame() {
+            gameState.fill(null);
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('x-symbol', 'o-symbol'); // Remove color classes on reset
+            });
+            currentPlayer = 'X';
+            gameActive = true;
+            message.textContent = "Player X's turn";
+        }
+
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+    </script>
+</body>
+</html>
